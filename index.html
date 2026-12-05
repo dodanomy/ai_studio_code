@@ -1,0 +1,2538 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>주원이의 블록 월드 (Juwon's Block World)</title>
+    <meta
+      name="description"
+      content="태권도 2단 검은띠! 책과 바둑을 사랑하는 초등학교 3학년 주원이의 일상 레벨업 기록"
+    />
+    <meta property="og:title" content="주원이의 블록 월드 (Juwon's Block World)" />
+    <meta
+      property="og:description"
+      content="태권도 2단 검은띠! 책과 바둑을 사랑하는 초등학교 3학년 주원이의 일상 레벨업 기록"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        /* 60% Neutral Daylight Overworld & Birch Stone Canvas */
+        --sky-top: #7ec8ff;
+        --sky-mid: #b9e4ff;
+        --sky-bottom: #e5f5ff;
+        --canvas-bg: #f3efe4;
+        --canvas-grid: rgba(38, 41, 36, 0.04);
+
+        /* 30% Structural Block Surfaces & Ink */
+        --surface-card: #fffdf8;
+        --surface-subtle: #f5f0e2;
+        --surface-dark: #222621;
+        --ink-primary: #1d211d;
+        --ink-secondary: #4a5149;
+        --ink-muted: #5d655b;
+        --ink-light: #f6f3e8;
+        --border-block: #232722;
+        --border-hairline: rgba(35, 39, 34, 0.14);
+
+        /* Minecraft Grass & Dirt Biome Colors */
+        --grass-top: #65b53b;
+        --grass-mid: #4e9a2a;
+        --grass-dark: #38751d;
+        --dirt-light: #9e6b43;
+        --dirt-mid: #825432;
+        --dirt-dark: #633e22;
+
+        /* 10% High-Intent Focal Accents */
+        --emerald-main: #2d8a3e;
+        --emerald-hover: #257534;
+        --emerald-highlight: #6fd374;
+        --emerald-shadow: #1b5726;
+        --xp-lime: #5de036;
+        --gold-accent: #f4b41a;
+        --gold-dark: #b47706;
+        --heart-red: #dc2626;
+        --wisdom-blue: #2563eb;
+
+        /* Fonts (2 + 1 rule) */
+        --font-display: 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        --font-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        --font-pixel: 'Silkscreen', 'Courier New', monospace;
+
+        /* Timing */
+        --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-body);
+        color: var(--ink-primary);
+        background-color: var(--canvas-bg);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      img,
+      svg {
+        display: block;
+      }
+
+      button,
+      a {
+        font-family: inherit;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--gold-accent);
+        outline-offset: 3px;
+      }
+
+      /* Fullscreen Fireworks & Particle Canvas */
+      #fx-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 90;
+      }
+
+      /* =========================================================
+         TOP BAR (Strict 3-Zone Contract)
+         ========================================================= */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background-color: rgba(255, 253, 248, 0.96);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid var(--border-block);
+      }
+
+      .topbar-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .brand-wordmark {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        color: var(--ink-primary);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        letter-spacing: -0.01em;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .nav-link {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 6px 0;
+        border-bottom: 2px solid transparent;
+        transition: color 160ms var(--ease-snap), border-color 160ms var(--ease-snap);
+      }
+
+      .nav-link:hover {
+        color: var(--ink-primary);
+        border-bottom-color: var(--grass-mid);
+      }
+
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 20px;
+        min-height: 42px;
+        background-color: var(--emerald-main);
+        color: #ffffff;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        border: 3px solid var(--border-block);
+        box-shadow:
+          inset 0 3px 0 var(--emerald-highlight),
+          inset 0 -3px 0 var(--emerald-shadow),
+          3px 3px 0 var(--border-block);
+        transition: transform 140ms var(--ease-snap), background-color 140ms var(--ease-snap);
+      }
+
+      .nav-cta:hover {
+        background-color: var(--emerald-hover);
+        transform: translate(-1px, -1px);
+      }
+
+      .nav-cta:active {
+        transform: translate(2px, 2px);
+      }
+
+      /* =========================================================
+         HERO SECTION (Sky Overworld + Player Stat Window)
+         ========================================================= */
+      .hero-section {
+        position: relative;
+        background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 65%, var(--sky-bottom) 100%);
+        padding: 48px 24px 64px;
+        overflow: hidden;
+      }
+
+      /* Pixel Sky Clouds */
+      .sky-clouds {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .pixel-cloud {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow:
+          inset 0 -4px 0 rgba(190, 224, 248, 0.9),
+          0 4px 0 rgba(35, 39, 34, 0.08);
+      }
+
+      .cloud-1 {
+        top: 28px;
+        left: 6%;
+        width: 112px;
+        height: 28px;
+        animation: cloudDrift 34s linear infinite;
+      }
+
+      .cloud-1::before {
+        content: '';
+        position: absolute;
+        top: -14px;
+        left: 22px;
+        width: 56px;
+        height: 14px;
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .cloud-2 {
+        top: 66px;
+        right: 9%;
+        width: 140px;
+        height: 30px;
+        animation: cloudDriftReverse 42s linear infinite;
+      }
+
+      .cloud-2::before {
+        content: '';
+        position: absolute;
+        top: -16px;
+        left: 34px;
+        width: 68px;
+        height: 16px;
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      @keyframes cloudDrift {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(36px);
+        }
+      }
+
+      @keyframes cloudDriftReverse {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(-32px);
+        }
+      }
+
+      .container {
+        position: relative;
+        max-width: 1180px;
+        margin: 0 auto;
+        z-index: 2;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 32px;
+        align-items: stretch;
+      }
+
+      .block-panel {
+        background-color: var(--surface-card);
+        border: 3px solid var(--border-block);
+        box-shadow: 6px 6px 0 var(--border-block);
+      }
+
+      .hero-info-panel {
+        padding: 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 28px;
+      }
+
+      .meta-kicker {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--emerald-main);
+        margin-bottom: 12px;
+      }
+
+      .meta-sep {
+        color: var(--ink-muted);
+        opacity: 0.55;
+      }
+
+      .hero-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(2.25rem, 4.1vw, 3.35rem);
+        line-height: 1.14;
+        color: var(--ink-primary);
+        text-wrap: balance;
+      }
+
+      .hero-subtitle-en {
+        margin: 8px 0 0;
+        font-family: var(--font-pixel);
+        font-size: clamp(0.9rem, 1.4vw, 1.05rem);
+        color: var(--grass-dark);
+        letter-spacing: 0.03em;
+      }
+
+      .hero-lead {
+        margin: 18px 0 0;
+        font-size: 1.0625rem;
+        line-height: 1.65;
+        color: var(--ink-secondary);
+        max-width: 58ch;
+      }
+
+      /* Integrated Player Status HUD */
+      .stat-hud {
+        padding-top: 24px;
+        border-top: 2px dashed var(--border-hairline);
+      }
+
+      .stat-hud-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .stat-hud-title {
+        font-family: var(--font-pixel);
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        letter-spacing: 0.02em;
+      }
+
+      .stat-hud-level {
+        font-family: var(--font-pixel);
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--emerald-main);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stat-rows {
+        display: grid;
+        gap: 12px;
+      }
+
+      .stat-row {
+        display: grid;
+        grid-template-columns: 96px 1fr auto;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .stat-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+        white-space: nowrap;
+      }
+
+      .pixel-icons-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .stat-value-text {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      /* Minecraft-Style Segmented XP Bar */
+      .xp-bar-wrap {
+        margin-top: 18px;
+      }
+
+      .xp-bar-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+        margin-bottom: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .xp-segments {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 3px;
+        padding: 4px;
+        background-color: var(--surface-dark);
+        border: 2px solid var(--border-block);
+      }
+
+      .xp-cell {
+        height: 12px;
+        background-color: #3a4038;
+        transition: background-color 180ms var(--ease-snap), transform 180ms var(--ease-snap);
+      }
+
+      .xp-cell.filled {
+        background-color: var(--xp-lime);
+        box-shadow: inset 0 2px 0 #a3ff7a, inset 0 -2px 0 #2e9e1a;
+      }
+
+      /* Hero Visual Diorama (Right Column) */
+      .hero-visual-panel {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        background: #8fd3ff;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 160ms var(--ease-snap);
+      }
+
+      .hero-visual-panel:hover {
+        transform: translate(-2px, -2px);
+      }
+
+      .hero-svg-stage {
+        flex: 1;
+        width: 100%;
+        min-height: 320px;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        position: relative;
+      }
+
+      .hero-svg-stage svg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .juwon-sprite-group {
+        transition: transform 180ms var(--ease-snap);
+      }
+
+      .hero-visual-panel.jumping .juwon-sprite-group {
+        transform: translateY(-9px);
+      }
+
+      .hero-speech-bubble {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        background: #fffdf8;
+        color: var(--ink-primary);
+        border: 3px solid var(--border-block);
+        box-shadow: 4px 4px 0 var(--border-block);
+        padding: 8px 14px;
+        font-family: var(--font-display);
+        font-size: 0.95rem;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 180ms var(--ease-snap), transform 180ms var(--ease-snap);
+        pointer-events: none;
+      }
+
+      .hero-speech-bubble.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .hero-visual-caption {
+        padding: 14px 20px;
+        background-color: var(--surface-card);
+        border-top: 3px solid var(--border-block);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+      }
+
+      /* =========================================================
+         MINECRAFT GRASS & DIRT BIOME STRIP
+         ========================================================= */
+      .biome-divider {
+        width: 100%;
+        border-top: 3px solid var(--border-block);
+        border-bottom: 3px solid var(--border-block);
+      }
+
+      .grass-layer {
+        height: 16px;
+        background-color: var(--grass-top);
+        background-image:
+          linear-gradient(90deg, var(--grass-mid) 50%, transparent 50%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.18) 25%, transparent 25%);
+        background-size: 32px 16px, 16px 16px;
+      }
+
+      .grass-overhang {
+        height: 10px;
+        background-color: var(--dirt-mid);
+        background-image: linear-gradient(
+          90deg,
+          var(--grass-dark) 0 16px,
+          var(--grass-mid) 16px 32px,
+          transparent 32px 48px,
+          var(--grass-dark) 48px 64px,
+          transparent 64px 80px,
+          var(--grass-mid) 80px 96px
+        );
+        background-size: 96px 10px;
+      }
+
+      .dirt-layer {
+        height: 22px;
+        background-color: var(--dirt-mid);
+        background-image:
+          radial-gradient(var(--dirt-dark) 22%, transparent 23%),
+          radial-gradient(var(--dirt-light) 20%, transparent 21%);
+        background-size: 28px 22px;
+        background-position: 0 0, 14px 10px;
+      }
+
+      /* =========================================================
+         MAIN WORKSPACE CANVAS (Quests + Cheer Station)
+         ========================================================= */
+      .world-main {
+        background-color: var(--canvas-bg);
+        background-image:
+          linear-gradient(var(--canvas-grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--canvas-grid) 1px, transparent 1px);
+        background-size: 28px 28px;
+        padding: 72px 24px 88px;
+      }
+
+      .section-block + .section-block {
+        margin-top: 72px;
+      }
+
+      .section-header {
+        margin-bottom: 32px;
+      }
+
+      .section-kicker {
+        font-family: var(--font-pixel);
+        font-size: 0.8rem;
+        color: var(--grass-dark);
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+      }
+
+      .section-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 3vw, 2.35rem);
+        line-height: 1.2;
+        color: var(--ink-primary);
+        text-wrap: balance;
+      }
+
+      .section-desc {
+        margin: 10px 0 0;
+        font-size: 1rem;
+        color: var(--ink-secondary);
+        max-width: 62ch;
+      }
+
+      /* 3-Column Quest Cards Grid */
+      .quest-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .quest-card {
+        background-color: var(--surface-card);
+        border: 3px solid var(--border-block);
+        box-shadow: 6px 6px 0 var(--border-block);
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        text-align: left;
+        padding: 0;
+        color: inherit;
+        transition: transform 160ms var(--ease-snap), box-shadow 160ms var(--ease-snap);
+      }
+
+      .quest-card:hover {
+        transform: translate(-3px, -3px);
+        box-shadow: 9px 9px 0 var(--border-block);
+      }
+
+      .quest-card:active {
+        transform: translate(2px, 2px);
+        box-shadow: 3px 3px 0 var(--border-block);
+      }
+
+      .quest-art-frame {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-bottom: 3px solid var(--border-block);
+        overflow: hidden;
+        background-color: #dbeeff;
+      }
+
+      .quest-art-frame svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .quest-body {
+        padding: 24px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .quest-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .quest-meta-category {
+        color: var(--emerald-main);
+      }
+
+      .quest-card[data-quest='strategy'] .quest-meta-category {
+        color: var(--wisdom-blue);
+      }
+
+      .quest-card[data-quest='energy'] .quest-meta-category {
+        color: var(--gold-dark);
+      }
+
+      .quest-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        line-height: 1.25;
+        color: var(--ink-primary);
+      }
+
+      .quest-desc {
+        margin: 0;
+        font-size: 0.96rem;
+        line-height: 1.65;
+        color: var(--ink-secondary);
+        flex: 1;
+      }
+
+      .quest-footer {
+        margin-top: 8px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-hairline);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+
+      .quest-stat-bonus {
+        font-family: var(--font-pixel);
+        font-size: 0.78rem;
+        color: var(--grass-dark);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .quest-more {
+        color: var(--ink-secondary);
+        white-space: nowrap;
+      }
+
+      /* =========================================================
+         INTERACTIVE LEVEL UP CHEER STATION
+         ========================================================= */
+      .cheer-arena {
+        background-color: var(--surface-card);
+        border: 3px solid var(--border-block);
+        box-shadow: 6px 6px 0 var(--border-block);
+        overflow: hidden;
+      }
+
+      .cheer-grass-trim {
+        height: 12px;
+        background-color: var(--grass-top);
+        background-image: linear-gradient(90deg, var(--grass-mid) 50%, transparent 50%);
+        background-size: 28px 12px;
+        border-bottom: 3px solid var(--border-block);
+      }
+
+      .cheer-content {
+        padding: 40px 36px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 28px;
+      }
+
+      .cheer-stats-strip {
+        width: 100%;
+        max-width: 780px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .cheer-metric {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .cheer-metric-label {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .cheer-metric-value {
+        font-family: var(--font-pixel);
+        font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+        font-weight: 700;
+        color: var(--ink-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .cheer-metric-value.accent-green {
+        color: var(--emerald-main);
+      }
+
+      .cheer-metric-value.accent-gold {
+        color: var(--gold-dark);
+      }
+
+      .cheer-xp-container {
+        width: 100%;
+        max-width: 680px;
+      }
+
+      /* Primary Giant Block Game Button */
+      .cheer-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 20px 40px;
+        min-height: 70px;
+        background-color: var(--emerald-main);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+        letter-spacing: 0.01em;
+        border: 4px solid var(--border-block);
+        box-shadow:
+          inset 0 5px 0 var(--emerald-highlight),
+          inset 0 -6px 0 var(--emerald-shadow),
+          0 6px 0 var(--border-block);
+        cursor: pointer;
+        transition:
+          transform 120ms var(--ease-snap),
+          box-shadow 120ms var(--ease-snap),
+          background-color 140ms var(--ease-snap);
+      }
+
+      .cheer-button:hover {
+        background-color: var(--emerald-hover);
+        transform: translateY(-2px);
+        box-shadow:
+          inset 0 5px 0 var(--emerald-highlight),
+          inset 0 -6px 0 var(--emerald-shadow),
+          0 8px 0 var(--border-block);
+      }
+
+      .cheer-button:active,
+      .cheer-button.pressed {
+        transform: translateY(4px);
+        box-shadow:
+          inset 0 3px 0 var(--emerald-highlight),
+          inset 0 -3px 0 var(--emerald-shadow),
+          0 2px 0 var(--border-block);
+      }
+
+      .cheer-controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+
+      .utility-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 18px;
+        min-height: 44px;
+        background-color: var(--surface-subtle);
+        color: var(--ink-primary);
+        font-size: 0.88rem;
+        font-weight: 700;
+        border: 2px solid var(--border-block);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 150ms var(--ease-snap), transform 150ms var(--ease-snap);
+      }
+
+      .utility-btn:hover {
+        background-color: #eae3cf;
+        transform: translateY(-1px);
+      }
+
+      /* Live Message Board below button */
+      .cheer-message-board {
+        width: 100%;
+        max-width: 720px;
+        padding-top: 24px;
+        border-top: 2px dashed var(--border-hairline);
+        text-align: center;
+      }
+
+      .cheer-latest-label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-muted);
+        margin-bottom: 8px;
+      }
+
+      .cheer-latest-quote {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+        color: var(--ink-primary);
+        min-height: 2.2rem;
+      }
+
+      .cheer-history {
+        margin: 18px auto 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 560px;
+      }
+
+      .cheer-history-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.86rem;
+        color: var(--ink-secondary);
+        padding: 6px 0;
+        border-bottom: 1px solid rgba(35, 39, 34, 0.08);
+        text-align: left;
+      }
+
+      .cheer-history-item:last-child {
+        border-bottom: none;
+      }
+
+      .cheer-history-exp {
+        font-family: var(--font-pixel);
+        font-size: 0.74rem;
+        color: var(--emerald-main);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Floating +20 EXP Spark Text */
+      .floating-xp {
+        position: fixed;
+        z-index: 95;
+        font-family: var(--font-pixel);
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1f6b2c;
+        text-shadow:
+          2px 0 0 #ffffff,
+          -2px 0 0 #ffffff,
+          0 2px 0 #ffffff,
+          0 -2px 0 #ffffff;
+        pointer-events: none;
+        animation: floatXpUp 950ms var(--ease-snap) forwards;
+      }
+
+      @keyframes floatXpUp {
+        0% {
+          opacity: 1;
+          transform: translate(-50%, 0) scale(0.95);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -68px) scale(1.12);
+        }
+      }
+
+      /* =========================================================
+         CENTER-SCREEN LEVEL UP! / CHEER POPUP BANNER
+         ========================================================= */
+      .levelup-popup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.88);
+        z-index: 100;
+        width: min(92vw, 520px);
+        background-color: var(--surface-card);
+        border: 4px solid var(--border-block);
+        box-shadow: 10px 10px 0 rgba(35, 39, 34, 0.9);
+        padding: 28px 28px 24px;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms var(--ease-snap), transform 200ms var(--ease-snap);
+      }
+
+      .levelup-popup.visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      .levelup-popup.is-milestone {
+        background-color: #fffbeb;
+        border-color: var(--border-block);
+        box-shadow:
+          inset 0 0 0 4px var(--gold-accent),
+          10px 10px 0 rgba(35, 39, 34, 0.95);
+      }
+
+      .popup-kicker {
+        font-family: var(--font-pixel);
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--emerald-main);
+        letter-spacing: 0.04em;
+        margin: 0;
+      }
+
+      .levelup-popup.is-milestone .popup-kicker {
+        color: var(--gold-dark);
+        font-size: 1.65rem;
+      }
+
+      .popup-message {
+        margin: 14px 0 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.3rem, 3vw, 1.65rem);
+        line-height: 1.35;
+        color: var(--ink-primary);
+        text-wrap: balance;
+      }
+
+      .popup-sub {
+        margin: 12px 0 0;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .popup-close-btn {
+        margin-top: 20px;
+        padding: 10px 22px;
+        min-height: 44px;
+        background-color: var(--surface-dark);
+        color: #ffffff;
+        border: 2px solid var(--border-block);
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 140ms var(--ease-snap);
+      }
+
+      .popup-close-btn:hover {
+        background-color: #363c35;
+      }
+
+      /* =========================================================
+         QUEST DETAIL MODAL
+         ========================================================= */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 110;
+        background-color: rgba(24, 28, 24, 0.65);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms var(--ease-snap);
+      }
+
+      .modal-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal-dialog {
+        width: min(100%, 540px);
+        background-color: var(--surface-card);
+        border: 4px solid var(--border-block);
+        box-shadow: 10px 10px 0 var(--border-block);
+        padding: 28px;
+        transform: translateY(12px);
+        transition: transform 200ms var(--ease-snap);
+      }
+
+      .modal-backdrop.open .modal-dialog {
+        transform: translateY(0);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .modal-meta {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--emerald-main);
+        margin-bottom: 4px;
+      }
+
+      .modal-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.75rem;
+        color: var(--ink-primary);
+      }
+
+      .modal-x-btn {
+        min-width: 44px;
+        min-height: 44px;
+        background: var(--surface-subtle);
+        border: 2px solid var(--border-block);
+        color: var(--ink-primary);
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .modal-x-btn:hover {
+        background: #e6dec8;
+      }
+
+      .modal-desc {
+        margin: 18px 0;
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--ink-secondary);
+      }
+
+      .modal-specs {
+        display: grid;
+        gap: 10px;
+        padding: 16px 0;
+        border-top: 1px solid var(--border-hairline);
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .modal-spec-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 0.92rem;
+      }
+
+      .modal-spec-key {
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+
+      .modal-spec-val {
+        font-weight: 700;
+        color: var(--ink-primary);
+        text-align: right;
+      }
+
+      .modal-actions {
+        margin-top: 22px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+
+      /* =========================================================
+         FOOTER (Bedrock Block Footer)
+         ========================================================= */
+      .site-footer {
+        background-color: var(--surface-dark);
+        color: var(--ink-light);
+        letter-spacing: 0.01em;
+      }
+
+      .footer-grass-cap {
+        height: 10px;
+        background-color: var(--grass-top);
+        background-image: linear-gradient(90deg, var(--grass-mid) 50%, transparent 50%);
+        background-size: 24px 10px;
+        border-top: 3px solid var(--border-block);
+        border-bottom: 3px solid #141713;
+      }
+
+      .footer-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 56px 24px 48px;
+        text-align: center;
+      }
+
+      .footer-kicker {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #b7c2b3;
+        margin-bottom: 10px;
+      }
+
+      .footer-quote {
+        margin: 0 auto;
+        font-family: var(--font-display);
+        font-size: clamp(1.55rem, 3vw, 2.2rem);
+        line-height: 1.3;
+        color: var(--gold-accent);
+        max-width: 34ch;
+        text-wrap: balance;
+      }
+
+      .footer-divider {
+        margin: 32px auto 24px;
+        max-width: 480px;
+        height: 1px;
+        background-color: rgba(255, 255, 255, 0.14);
+      }
+
+      .footer-credit {
+        margin: 0;
+        font-size: 0.92rem;
+        color: #d3dcd0;
+      }
+
+      /* =========================================================
+         RESPONSIVE DESIGN
+         ========================================================= */
+      @media (max-width: 980px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .quest-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .nav-links {
+          display: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .topbar-inner {
+          height: 56px;
+          padding: 0 16px;
+          gap: 16px;
+        }
+
+        .brand-wordmark {
+          font-size: 1.15rem;
+        }
+
+        .nav-cta {
+          padding: 8px 14px;
+          font-size: 0.84rem;
+        }
+
+        .hero-section {
+          padding: 28px 16px 40px;
+        }
+
+        .hero-info-panel {
+          padding: 24px 20px;
+        }
+
+        .stat-row {
+          grid-template-columns: 78px 1fr;
+        }
+
+        .stat-value-text {
+          grid-column: 1 / -1;
+          font-size: 0.78rem;
+        }
+
+        .world-main {
+          padding: 48px 16px 64px;
+        }
+
+        .cheer-content {
+          padding: 28px 20px;
+        }
+
+        .cheer-stats-strip {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .cheer-button {
+          width: 100%;
+          padding: 18px 20px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .cloud-1,
+        .cloud-2 {
+          animation: none;
+        }
+
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <!-- Fullscreen Pixel Fireworks Canvas -->
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#top" class="brand-wordmark">주원이의 블록 월드</a>
+
+        <nav class="nav-links" aria-label="주요 섹션 이동">
+          <a href="#hero" class="nav-link">상태창</a>
+          <a href="#quests" class="nav-link">일상 퀘스트</a>
+          <a href="#cheer" class="nav-link">레벨업 응원</a>
+          <a href="#footer" class="nav-link">주원이의 한마디</a>
+        </nav>
+
+        <a href="#cheer" class="nav-cta" id="header-cheer-link">응원하기</a>
+      </div>
+    </header>
+
+    <!-- SECTION 1: HERO & PLAYER STATUS WINDOW -->
+    <section class="hero-section" id="hero" aria-labelledby="hero-heading">
+      <div class="sky-clouds" aria-hidden="true">
+        <div class="pixel-cloud cloud-1"></div>
+        <div class="pixel-cloud cloud-2"></div>
+      </div>
+
+      <div class="container">
+        <div class="hero-grid">
+          <!-- Left: Title, Intro, Live Game Status Window -->
+          <div class="block-panel hero-info-panel">
+            <div>
+              <div class="meta-kicker">
+                <span>초등학교 3학년</span>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span>태권도 2단 검은띠</span>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span>일상 레벨업 기록</span>
+              </div>
+              <h1 class="hero-title" id="hero-heading">주원이의 블록 월드</h1>
+              <p class="hero-subtitle-en">Juwon's Block World</p>
+              <p class="hero-lead">
+                태권도 2단 검은띠! 책과 바둑을 사랑하는 초등학교 3학년 주원이의 일상 레벨업 기록
+              </p>
+            </div>
+
+            <!-- Live Game Status HUD -->
+            <div class="stat-hud" aria-label="주원이 게임 상태창">
+              <div class="stat-hud-header">
+                <span class="stat-hud-title">PLAYER STATUS · JUWON</span>
+                <span class="stat-hud-level" id="hero-level-badge">LV. 03</span>
+              </div>
+
+              <div class="stat-rows">
+                <!-- HP Stat -->
+                <div class="stat-row">
+                  <span class="stat-label">체력 HP</span>
+                  <div class="pixel-icons-row" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="6" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="0" y="2" width="9" height="3" fill="#dc2626" />
+                      <rect x="1" y="5" width="7" height="1" fill="#dc2626" />
+                      <rect x="2" y="6" width="5" height="1" fill="#b91c1c" />
+                      <rect x="3" y="7" width="3" height="1" fill="#b91c1c" />
+                      <rect x="4" y="8" width="1" height="1" fill="#991b1b" />
+                      <rect x="1" y="2" width="1" height="1" fill="#fca5a5" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="6" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="0" y="2" width="9" height="3" fill="#dc2626" />
+                      <rect x="1" y="5" width="7" height="1" fill="#dc2626" />
+                      <rect x="2" y="6" width="5" height="1" fill="#b91c1c" />
+                      <rect x="3" y="7" width="3" height="1" fill="#b91c1c" />
+                      <rect x="4" y="8" width="1" height="1" fill="#991b1b" />
+                      <rect x="1" y="2" width="1" height="1" fill="#fca5a5" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="6" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="0" y="2" width="9" height="3" fill="#dc2626" />
+                      <rect x="1" y="5" width="7" height="1" fill="#dc2626" />
+                      <rect x="2" y="6" width="5" height="1" fill="#b91c1c" />
+                      <rect x="3" y="7" width="3" height="1" fill="#b91c1c" />
+                      <rect x="4" y="8" width="1" height="1" fill="#991b1b" />
+                      <rect x="1" y="2" width="1" height="1" fill="#fca5a5" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="6" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="0" y="2" width="9" height="3" fill="#dc2626" />
+                      <rect x="1" y="5" width="7" height="1" fill="#dc2626" />
+                      <rect x="2" y="6" width="5" height="1" fill="#b91c1c" />
+                      <rect x="3" y="7" width="3" height="1" fill="#b91c1c" />
+                      <rect x="4" y="8" width="1" height="1" fill="#991b1b" />
+                      <rect x="1" y="2" width="1" height="1" fill="#fca5a5" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="6" y="1" width="2" height="2" fill="#dc2626" />
+                      <rect x="0" y="2" width="9" height="3" fill="#dc2626" />
+                      <rect x="1" y="5" width="7" height="1" fill="#dc2626" />
+                      <rect x="2" y="6" width="5" height="1" fill="#b91c1c" />
+                      <rect x="3" y="7" width="3" height="1" fill="#b91c1c" />
+                      <rect x="4" y="8" width="1" height="1" fill="#991b1b" />
+                      <rect x="1" y="2" width="1" height="1" fill="#fca5a5" />
+                    </svg>
+                  </div>
+                  <span class="stat-value-text">100 / 100 · 태권도 2단</span>
+                </div>
+
+                <!-- INT Stat -->
+                <div class="stat-row">
+                  <span class="stat-label">지혜 INT</span>
+                  <div class="pixel-icons-row" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="7" height="7" fill="#2563eb" />
+                      <rect x="2" y="2" width="5" height="5" fill="#60a5fa" />
+                      <rect x="3" y="3" width="3" height="3" fill="#dbeafe" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="7" height="7" fill="#2563eb" />
+                      <rect x="2" y="2" width="5" height="5" fill="#60a5fa" />
+                      <rect x="3" y="3" width="3" height="3" fill="#dbeafe" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="7" height="7" fill="#2563eb" />
+                      <rect x="2" y="2" width="5" height="5" fill="#60a5fa" />
+                      <rect x="3" y="3" width="3" height="3" fill="#dbeafe" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="7" height="7" fill="#2563eb" />
+                      <rect x="2" y="2" width="5" height="5" fill="#60a5fa" />
+                      <rect x="3" y="3" width="3" height="3" fill="#dbeafe" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="1" y="1" width="7" height="7" fill="#2563eb" />
+                      <rect x="2" y="2" width="5" height="5" fill="#60a5fa" />
+                      <rect x="3" y="3" width="3" height="3" fill="#dbeafe" />
+                    </svg>
+                  </div>
+                  <span class="stat-value-text">98 / 100 · 독서와 바둑</span>
+                </div>
+
+                <!-- Energy Stat -->
+                <div class="stat-row">
+                  <span class="stat-label">에너지 PWR</span>
+                  <div class="pixel-icons-row" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="3" y="0" width="3" height="2" fill="#f59e0b" />
+                      <rect x="2" y="2" width="5" height="3" fill="#d97706" />
+                      <rect x="3" y="2" width="2" height="2" fill="#fde68a" />
+                      <rect x="3" y="5" width="3" height="2" fill="#b45309" />
+                      <rect x="4" y="7" width="1" height="2" fill="#f5f0e2" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="3" y="0" width="3" height="2" fill="#f59e0b" />
+                      <rect x="2" y="2" width="5" height="3" fill="#d97706" />
+                      <rect x="3" y="2" width="2" height="2" fill="#fde68a" />
+                      <rect x="3" y="5" width="3" height="2" fill="#b45309" />
+                      <rect x="4" y="7" width="1" height="2" fill="#f5f0e2" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="3" y="0" width="3" height="2" fill="#f59e0b" />
+                      <rect x="2" y="2" width="5" height="3" fill="#d97706" />
+                      <rect x="3" y="2" width="2" height="2" fill="#fde68a" />
+                      <rect x="3" y="5" width="3" height="2" fill="#b45309" />
+                      <rect x="4" y="7" width="1" height="2" fill="#f5f0e2" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="3" y="0" width="3" height="2" fill="#f59e0b" />
+                      <rect x="2" y="2" width="5" height="3" fill="#d97706" />
+                      <rect x="3" y="2" width="2" height="2" fill="#fde68a" />
+                      <rect x="3" y="5" width="3" height="2" fill="#b45309" />
+                      <rect x="4" y="7" width="1" height="2" fill="#f5f0e2" />
+                    </svg>
+                    <svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges">
+                      <rect x="3" y="0" width="3" height="2" fill="#f59e0b" />
+                      <rect x="2" y="2" width="5" height="3" fill="#d97706" />
+                      <rect x="3" y="2" width="2" height="2" fill="#fde68a" />
+                      <rect x="3" y="5" width="3" height="2" fill="#b45309" />
+                      <rect x="4" y="7" width="1" height="2" fill="#f5f0e2" />
+                    </svg>
+                  </div>
+                  <span class="stat-value-text">MAX · 치킨 &amp; 라면</span>
+                </div>
+              </div>
+
+              <!-- Hero Synchronized XP Bar -->
+              <div class="xp-bar-wrap">
+                <div class="xp-bar-meta">
+                  <span>경험치 EXP</span>
+                  <span id="hero-xp-text">0 / 100 EXP</span>
+                </div>
+                <div class="xp-segments" id="hero-xp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="주원이 경험치">
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Pixel-Art Voxel World Portrait of Juwon -->
+          <div
+            class="block-panel hero-visual-panel"
+            id="hero-avatar-stage"
+            role="button"
+            tabindex="0"
+            aria-label="주원이 픽셀 캐릭터 클릭해서 점프시키기"
+          >
+            <div class="hero-svg-stage">
+              <div class="hero-speech-bubble" id="hero-speech">기합! 오늘도 레벨업!</div>
+              <svg viewBox="0 0 160 124" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" role="img" aria-label="잔디 블록 언덕 위에 태권도 2단 도복을 입고 서 있는 초등학생 주원이 픽셀 일러스트">
+                <!-- Sky Background -->
+                <rect width="160" height="124" fill="#82ccff" />
+                <rect y="56" width="160" height="68" fill="#a8deff" />
+
+                <!-- Pixel Sun -->
+                <rect x="14" y="10" width="18" height="18" fill="#ffe66d" />
+                <rect x="17" y="13" width="12" height="12" fill="#fff7b2" />
+
+                <!-- Pixel Clouds -->
+                <rect x="44" y="14" width="28" height="8" fill="#ffffff" />
+                <rect x="50" y="9" width="16" height="5" fill="#ffffff" />
+                <rect x="44" y="20" width="28" height="2" fill="#d9eefc" />
+
+                <rect x="114" y="18" width="32" height="8" fill="#ffffff" />
+                <rect x="122" y="12" width="18" height="6" fill="#ffffff" />
+                <rect x="114" y="24" width="32" height="2" fill="#d9eefc" />
+
+                <!-- Background Voxel Hills -->
+                <rect x="0" y="68" width="46" height="24" fill="#5da832" />
+                <rect x="0" y="74" width="46" height="18" fill="#855834" />
+                <rect x="114" y="62" width="46" height="30" fill="#5da832" />
+                <rect x="114" y="68" width="46" height="24" fill="#855834" />
+
+                <!-- Left Blocky Oak Tree -->
+                <rect x="18" y="48" width="8" height="22" fill="#6f4729" />
+                <rect x="20" y="48" width="3" height="22" fill="#865836" />
+                <rect x="8" y="34" width="28" height="16" fill="#3e8222" />
+                <rect x="12" y="26" width="20" height="10" fill="#52a42e" />
+                <rect x="16" y="30" width="6" height="6" fill="#6bc340" />
+                <rect x="26" y="38" width="6" height="6" fill="#2e6718" />
+
+                <!-- Right Blocky Birch Tree -->
+                <rect x="132" y="42" width="8" height="22" fill="#ece8dc" />
+                <rect x="132" y="46" width="4" height="2" fill="#3a3d37" />
+                <rect x="136" y="54" width="4" height="2" fill="#3a3d37" />
+                <rect x="122" y="28" width="28" height="16" fill="#4f9d2c" />
+                <rect x="126" y="22" width="20" height="8" fill="#69bd3f" />
+                <rect x="138" y="34" width="6" height="6" fill="#38771e" />
+
+                <!-- Foreground Stepped Grass & Dirt Terrain -->
+                <rect x="0" y="88" width="160" height="8" fill="#65b53b" />
+                <rect x="0" y="94" width="160" height="4" fill="#4b8d28" />
+                <rect x="12" y="96" width="12" height="4" fill="#4b8d28" />
+                <rect x="52" y="96" width="16" height="4" fill="#4b8d28" />
+                <rect x="108" y="96" width="14" height="4" fill="#4b8d28" />
+                <rect x="140" y="96" width="10" height="4" fill="#4b8d28" />
+                <rect x="0" y="98" width="160" height="26" fill="#845633" />
+                <!-- Dirt Pixel Texture -->
+                <rect x="10" y="104" width="6" height="6" fill="#6b4426" />
+                <rect x="34" y="110" width="8" height="6" fill="#9c6a43" />
+                <rect x="64" y="102" width="6" height="6" fill="#6b4426" />
+                <rect x="92" y="112" width="8" height="6" fill="#9c6a43" />
+                <rect x="124" y="104" width="6" height="6" fill="#6b4426" />
+                <rect x="146" y="112" width="6" height="6" fill="#6b4426" />
+
+                <!-- Pixel Flowers -->
+                <rect x="36" y="82" width="2" height="6" fill="#38751d" />
+                <rect x="34" y="79" width="6" height="4" fill="#ef4444" />
+                <rect x="36" y="80" width="2" height="2" fill="#fde047" />
+
+                <rect x="118" y="83" width="2" height="5" fill="#38751d" />
+                <rect x="116" y="80" width="6" height="4" fill="#facc15" />
+
+                <!-- Floating Emerald XP Orb beside Juwon -->
+                <rect x="112" y="48" width="8" height="8" fill="#5de036" />
+                <rect x="114" y="50" width="4" height="4" fill="#c7ffad" />
+
+                <!-- JUWON PIXEL CHARACTER (Taekwondo 2nd Dan Black Belt!) -->
+                <g class="juwon-sprite-group">
+                  <!-- Ground Shadow -->
+                  <rect x="62" y="88" width="36" height="4" fill="#3b7520" />
+
+                  <!-- Legs / White Dobok Pants -->
+                  <rect x="68" y="72" width="10" height="14" fill="#f8fafc" />
+                  <rect x="82" y="72" width="10" height="14" fill="#f1f5f9" />
+                  <rect x="68" y="72" width="2" height="14" fill="#cbd5e1" />
+                  <rect x="90" y="72" width="2" height="14" fill="#cbd5e1" />
+
+                  <!-- Bare Feet -->
+                  <rect x="66" y="86" width="12" height="4" fill="#f5c9a6" />
+                  <rect x="82" y="86" width="12" height="4" fill="#e8b892" />
+
+                  <!-- White Dobok Torso -->
+                  <rect x="66" y="48" width="28" height="24" fill="#ffffff" />
+                  <rect x="66" y="48" width="3" height="24" fill="#e2e8f0" />
+                  <rect x="91" y="48" width="3" height="24" fill="#e2e8f0" />
+
+                  <!-- Black V-Collar -->
+                  <rect x="74" y="48" width="12" height="4" fill="#1e221e" />
+                  <rect x="76" y="52" width="8" height="3" fill="#1e221e" />
+                  <rect x="78" y="55" width="4" height="3" fill="#1e221e" />
+
+                  <!-- Mini Taegeuk Crest on Chest -->
+                  <rect x="85" y="53" width="4" height="2" fill="#dc2626" />
+                  <rect x="85" y="55" width="4" height="2" fill="#2563eb" />
+
+                  <!-- 2nd Dan Black Belt + 2 Gold Stripes -->
+                  <rect x="65" y="64" width="30" height="5" fill="#181b18" />
+                  <rect x="76" y="63" width="8" height="7" fill="#262b26" />
+                  <rect x="73" y="69" width="5" height="10" fill="#181b18" />
+                  <rect x="82" y="69" width="5" height="10" fill="#181b18" />
+                  <rect x="82" y="74" width="5" height="1.5" fill="#facc15" />
+                  <rect x="82" y="76.5" width="5" height="1.5" fill="#facc15" />
+
+                  <!-- Left Arm (Holding Adventure Book) -->
+                  <rect x="57" y="50" width="9" height="16" fill="#ffffff" />
+                  <rect x="57" y="66" width="8" height="5" fill="#f5c9a6" />
+                  <rect x="48" y="60" width="10" height="12" fill="#2563eb" />
+                  <rect x="50" y="62" width="6" height="8" fill="#93c5fd" />
+                  <rect x="52" y="62" width="2" height="8" fill="#fef08a" />
+
+                  <!-- Right Arm (Raised Victory Fist) -->
+                  <rect x="94" y="34" width="9" height="18" fill="#ffffff" />
+                  <rect x="95" y="27" width="8" height="7" fill="#f5c9a6" />
+                  <rect x="95" y="27" width="8" height="2" fill="#e5b38c" />
+
+                  <!-- Head -->
+                  <rect x="68" y="24" width="24" height="24" fill="#f8d0b0" />
+                  <rect x="68" y="44" width="24" height="4" fill="#eab894" />
+                  <!-- Hair -->
+                  <rect x="66" y="20" width="28" height="9" fill="#1f2320" />
+                  <rect x="66" y="28" width="4" height="6" fill="#1f2320" />
+                  <rect x="90" y="28" width="4" height="6" fill="#1f2320" />
+                  <rect x="70" y="22" width="6" height="2" fill="#3a403a" />
+                  <!-- Eyes & Eyebrows -->
+                  <rect x="72" y="32" width="4" height="2" fill="#1f2320" />
+                  <rect x="84" y="32" width="4" height="2" fill="#1f2320" />
+                  <rect x="73" y="35" width="3" height="4" fill="#181b18" />
+                  <rect x="84" y="35" width="3" height="4" fill="#181b18" />
+                  <rect x="73" y="35" width="1.5" height="1.5" fill="#ffffff" />
+                  <rect x="84" y="35" width="1.5" height="1.5" fill="#ffffff" />
+                  <!-- Cheeks & Smile -->
+                  <rect x="70" y="39" width="3" height="2" fill="#f99b9b" />
+                  <rect x="87" y="39" width="3" height="2" fill="#f99b9b" />
+                  <rect x="76" y="41" width="8" height="3" fill="#ffffff" />
+                  <rect x="76" y="43" width="8" height="1" fill="#d97757" />
+                </g>
+              </svg>
+            </div>
+            <div class="hero-visual-caption">
+              <span>캐릭터: 태권 소년 주원 (2단)</span>
+              <span>클릭해서 점프!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minecraft Grass & Dirt Block Biome Transition -->
+    <div class="biome-divider" aria-hidden="true">
+      <div class="grass-layer"></div>
+      <div class="grass-overhang"></div>
+      <div class="dirt-layer"></div>
+    </div>
+
+    <!-- MAIN CONTENT: QUEST CARDS + LEVEL UP CHEER STATION -->
+    <main class="world-main">
+      <div class="container">
+        <!-- SECTION 2: 대표 일상 및 취미 3가지 (퀘스트 카드) -->
+        <section class="section-block" id="quests" aria-labelledby="quests-heading">
+          <div class="section-header">
+            <div class="section-kicker">DAILY QUESTS · ITEM CARDS</div>
+            <h2 class="section-title" id="quests-heading">주원이의 대표 일상 퀘스트 3가지</h2>
+            <p class="section-desc">
+              체력, 지혜, 에너지를 채워 주는 주원이만의 핵심 퀘스트입니다. 카드를 클릭하면 상세 스탯을 볼 수 있어요.
+            </p>
+          </div>
+
+          <div class="quest-grid">
+            <!-- CARD 1: [체력 & 파워] 태권도 2단 -->
+            <button type="button" class="quest-card" data-quest="power">
+              <div class="quest-art-frame">
+                <svg viewBox="0 0 120 90" shape-rendering="crispEdges" role="img" aria-label="태권도 2단 검은띠 발차기 픽셀 일러스트">
+                  <rect width="120" height="90" fill="#f4e6cc" />
+                  <rect y="64" width="120" height="26" fill="#d4a36a" />
+                  <rect y="64" width="120" height="3" fill="#b48046" />
+                  <rect y="74" width="120" height="2" fill="#c08d54" />
+                  <rect y="84" width="120" height="2" fill="#c08d54" />
+                  <rect x="46" y="10" width="28" height="20" fill="#fffdf8" />
+                  <rect x="45" y="9" width="30" height="2" fill="#232722" />
+                  <rect x="45" y="29" width="30" height="2" fill="#232722" />
+                  <rect x="55" y="14" width="10" height="5" fill="#dc2626" />
+                  <rect x="55" y="19" width="10" height="5" fill="#2563eb" />
+                  <rect x="86" y="34" width="6" height="14" fill="#b47738" />
+                  <rect x="93" y="46" width="6" height="14" fill="#9c6128" />
+                  <rect x="78" y="38" width="6" height="6" fill="#facc15" />
+                  <rect x="74" y="32" width="4" height="4" fill="#fef08a" />
+                  <rect x="94" y="28" width="4" height="4" fill="#f59e0b" />
+                  <rect x="102" y="42" width="4" height="4" fill="#facc15" />
+                  <rect x="34" y="26" width="16" height="16" fill="#f8d0b0" />
+                  <rect x="32" y="22" width="20" height="7" fill="#1e221e" />
+                  <rect x="44" y="33" width="3" height="3" fill="#181b18" />
+                  <rect x="32" y="42" width="18" height="18" fill="#ffffff" />
+                  <rect x="42" y="42" width="6" height="6" fill="#181b18" />
+                  <rect x="31" y="54" width="20" height="4" fill="#181b18" />
+                  <rect x="33" y="58" width="4" height="8" fill="#181b18" />
+                  <rect x="33" y="62" width="4" height="1.5" fill="#facc15" />
+                  <rect x="33" y="64.5" width="4" height="1.5" fill="#facc15" />
+                  <rect x="34" y="60" width="8" height="16" fill="#f1f5f9" />
+                  <rect x="34" y="76" width="10" height="4" fill="#f5c9a6" />
+                  <rect x="50" y="48" width="22" height="8" fill="#ffffff" />
+                  <rect x="72" y="46" width="7" height="10" fill="#f5c9a6" />
+                  <rect x="22" y="46" width="10" height="6" fill="#ffffff" />
+                  <rect x="18" y="47" width="4" height="5" fill="#f5c9a6" />
+                </svg>
+              </div>
+              <div class="quest-body">
+                <div class="quest-meta">
+                  <span class="quest-meta-category">체력 &amp; 파워</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span>QUEST 01</span>
+                </div>
+                <h3 class="quest-title">태권도 2단</h3>
+                <p class="quest-desc">
+                  절도 있는 품새와 시원한 발차기! 몸과 마음이 튼튼한 태권 소년
+                </p>
+                <div class="quest-footer">
+                  <span class="quest-stat-bonus">STR +25 · 2단 검은띠</span>
+                  <span class="quest-more">상세 보기 →</span>
+                </div>
+              </div>
+            </button>
+
+            <!-- CARD 2: [지혜 & 전략] 독서와 바둑 -->
+            <button type="button" class="quest-card" data-quest="strategy">
+              <div class="quest-art-frame">
+                <svg viewBox="0 0 120 90" shape-rendering="crispEdges" role="img" aria-label="바둑판과 흑백 바둑돌 그리고 모험 책 픽셀 일러스트">
+                  <rect width="120" height="90" fill="#dbeeff" />
+                  <rect y="56" width="120" height="34" fill="#c99760" />
+                  <rect y="56" width="120" height="3" fill="#a5733e" />
+                  <rect x="10" y="10" width="32" height="28" fill="#ffffff" />
+                  <rect x="13" y="13" width="26" height="22" fill="#93d5ff" />
+                  <rect x="25" y="13" width="2" height="22" fill="#ffffff" />
+                  <rect x="13" y="23" width="26" height="2" fill="#ffffff" />
+                  <rect x="86" y="12" width="8" height="8" fill="#facc15" />
+                  <rect x="88" y="8" width="4" height="16" fill="#fef08a" />
+                  <rect x="82" y="14" width="16" height="4" fill="#fef08a" />
+                  <rect x="14" y="42" width="52" height="36" fill="#e8b86d" />
+                  <rect x="14" y="78" width="52" height="6" fill="#b47e36" />
+                  <rect x="16" y="44" width="48" height="32" fill="#f2c97d" />
+                  <rect x="22" y="46" width="1" height="28" fill="#5e421e" />
+                  <rect x="30" y="46" width="1" height="28" fill="#5e421e" />
+                  <rect x="38" y="46" width="1" height="28" fill="#5e421e" />
+                  <rect x="46" y="46" width="1" height="28" fill="#5e421e" />
+                  <rect x="54" y="46" width="1" height="28" fill="#5e421e" />
+                  <rect x="20" y="50" width="38" height="1" fill="#5e421e" />
+                  <rect x="20" y="58" width="38" height="1" fill="#5e421e" />
+                  <rect x="20" y="66" width="38" height="1" fill="#5e421e" />
+                  <rect x="27" y="47" width="6" height="6" fill="#181b18" />
+                  <rect x="28" y="48" width="2" height="2" fill="#475569" />
+                  <rect x="35" y="55" width="6" height="6" fill="#ffffff" />
+                  <rect x="36" y="56" width="4" height="4" fill="#e2e8f0" />
+                  <rect x="43" y="47" width="6" height="6" fill="#ffffff" />
+                  <rect x="43" y="63" width="6" height="6" fill="#181b18" />
+                  <rect x="51" y="55" width="6" height="6" fill="#181b18" />
+                  <rect x="27" y="63" width="6" height="6" fill="#ffffff" />
+                  <rect x="74" y="58" width="34" height="10" fill="#2563eb" />
+                  <rect x="76" y="60" width="28" height="6" fill="#f8fafc" />
+                  <rect x="72" y="48" width="34" height="10" fill="#2d8a3e" />
+                  <rect x="74" y="50" width="28" height="6" fill="#f8fafc" />
+                  <rect x="76" y="38" width="30" height="10" fill="#dc2626" />
+                  <rect x="78" y="40" width="24" height="6" fill="#fef3c7" />
+                  <rect x="82" y="42" width="12" height="2" fill="#f59e0b" />
+                </svg>
+              </div>
+              <div class="quest-body">
+                <div class="quest-meta">
+                  <span class="quest-meta-category">지혜 &amp; 전략</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span>QUEST 02</span>
+                </div>
+                <h3 class="quest-title">독서와 바둑</h3>
+                <p class="quest-desc">
+                  책 속에서 상상의 나래를 펴고, 바둑판 위에서 다음 수를 고민하는 꼬마 전략가
+                </p>
+                <div class="quest-footer">
+                  <span class="quest-stat-bonus">INT +30 · 전략가</span>
+                  <span class="quest-more">상세 보기 →</span>
+                </div>
+              </div>
+            </button>
+
+            <!-- CARD 3: [에너지 충전] 최애 음식 치킨 & 라면 -->
+            <button type="button" class="quest-card" data-quest="energy">
+              <div class="quest-art-frame">
+                <svg viewBox="0 0 120 90" shape-rendering="crispEdges" role="img" aria-label="바삭한 치킨과 따끈한 라면 에너지 포션 픽셀 일러스트">
+                  <rect width="120" height="90" fill="#fff1d6" />
+                  <rect y="58" width="120" height="32" fill="#b47b47" />
+                  <rect y="58" width="120" height="3" fill="#8f5c2e" />
+                  <rect x="74" y="16" width="4" height="12" fill="#ffffff" />
+                  <rect x="84" y="12" width="4" height="16" fill="#ffffff" />
+                  <rect x="94" y="18" width="4" height="10" fill="#ffffff" />
+                  <rect x="56" y="14" width="4" height="4" fill="#dc2626" />
+                  <rect x="64" y="14" width="4" height="4" fill="#dc2626" />
+                  <rect x="54" y="18" width="16" height="5" fill="#dc2626" />
+                  <rect x="56" y="23" width="12" height="4" fill="#b91c1c" />
+                  <rect x="59" y="27" width="6" height="3" fill="#b91c1c" />
+                  <rect x="14" y="54" width="38" height="22" fill="#dc2626" />
+                  <rect x="14" y="54" width="38" height="4" fill="#ffffff" />
+                  <rect x="20" y="54" width="6" height="22" fill="#ffffff" />
+                  <rect x="34" y="54" width="6" height="22" fill="#ffffff" />
+                  <rect x="18" y="38" width="14" height="16" fill="#d97706" />
+                  <rect x="20" y="40" width="6" height="6" fill="#fbbf24" />
+                  <rect x="15" y="33" width="5" height="6" fill="#fffdf8" />
+                  <rect x="32" y="36" width="16" height="18" fill="#c26508" />
+                  <rect x="35" y="39" width="7" height="6" fill="#f59e0b" />
+                  <rect x="44" y="31" width="5" height="6" fill="#fffdf8" />
+                  <rect x="64" y="50" width="44" height="20" fill="#1e293b" />
+                  <rect x="68" y="70" width="36" height="6" fill="#0f172a" />
+                  <rect x="64" y="54" width="44" height="4" fill="#dc2626" />
+                  <rect x="66" y="44" width="40" height="8" fill="#ea580c" />
+                  <rect x="68" y="42" width="14" height="6" fill="#fde047" />
+                  <rect x="74" y="46" width="16" height="4" fill="#facc15" />
+                  <rect x="88" y="38" width="12" height="10" fill="#ffffff" />
+                  <rect x="91" y="41" width="6" height="5" fill="#f59e0b" />
+                  <rect x="72" y="40" width="4" height="4" fill="#22c55e" />
+                  <rect x="82" y="42" width="4" height="4" fill="#16a34a" />
+                  <rect x="76" y="30" width="30" height="3" fill="#8c5828" />
+                  <rect x="78" y="34" width="28" height="3" fill="#a46a34" />
+                </svg>
+              </div>
+              <div class="quest-body">
+                <div class="quest-meta">
+                  <span class="quest-meta-category">에너지 충전</span>
+                  <span class="meta-sep" aria-hidden="true">·</span>
+                  <span>QUEST 03</span>
+                </div>
+                <h3 class="quest-title">최애 음식 치킨 &amp; 라면</h3>
+                <p class="quest-desc">
+                  열심히 놀고 공부한 뒤 먹는 바삭한 치킨과 따끈한 라면은 최고의 에너지 포션!
+                </p>
+                <div class="quest-footer">
+                  <span class="quest-stat-bonus">HP +100% · 포션</span>
+                  <span class="quest-more">상세 보기 →</span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- SECTION 3: 인터랙티브 응원 버튼 (LEVEL UP STATION) -->
+        <section class="section-block" id="cheer" aria-labelledby="cheer-heading">
+          <div class="section-header">
+            <div class="section-kicker">INTERACTIVE BOOST · EXP STATION</div>
+            <h2 class="section-title" id="cheer-heading">주원이 공부 레벨업 응원 스테이션</h2>
+            <p class="section-desc">
+              아래 버튼을 누를 때마다 폭죽과 함께 경험치가 쌓이고, 5번 응원할 때마다 주원이의 레벨이 올라갑니다!
+            </p>
+          </div>
+
+          <div class="cheer-arena">
+            <div class="cheer-grass-trim" aria-hidden="true"></div>
+            <div class="cheer-content">
+              <!-- Live Numeric HUD Strip -->
+              <div class="cheer-stats-strip">
+                <div class="cheer-metric">
+                  <span class="cheer-metric-label">현재 레벨</span>
+                  <span class="cheer-metric-value accent-gold" id="stat-level">LV. 03</span>
+                </div>
+                <div class="cheer-metric">
+                  <span class="cheer-metric-label">누적 응원 (경험치)</span>
+                  <span class="cheer-metric-value accent-green" id="stat-cheers">0회 · 0 EXP</span>
+                </div>
+                <div class="cheer-metric">
+                  <span class="cheer-metric-label">다음 레벨업까지</span>
+                  <span class="cheer-metric-value" id="stat-next">5회 남음</span>
+                </div>
+              </div>
+
+              <!-- Segmented XP Bar -->
+              <div class="cheer-xp-container">
+                <div class="xp-bar-meta">
+                  <span id="xp-stage-label">초등 3학년 레벨업 게이지</span>
+                  <span id="station-xp-text">0 / 100 EXP</span>
+                </div>
+                <div class="xp-segments" id="station-xp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="응원 경험치 진행률">
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                  <div class="xp-cell"></div>
+                </div>
+              </div>
+
+              <!-- Primary Interactive Game Button -->
+              <button type="button" class="cheer-button" id="cheer-btn">
+                <svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="5" y="0" width="2" height="12" fill="#fde047" />
+                  <rect x="0" y="5" width="12" height="2" fill="#fde047" />
+                  <rect x="2" y="2" width="2" height="2" fill="#fef08a" />
+                  <rect x="8" y="2" width="2" height="2" fill="#fef08a" />
+                  <rect x="2" y="8" width="2" height="2" fill="#fef08a" />
+                  <rect x="8" y="8" width="2" height="2" fill="#fef08a" />
+                  <rect x="4" y="4" width="4" height="4" fill="#ffffff" />
+                </svg>
+                <span>주원이 공부 레벨업 응원하기! (클릭)</span>
+              </button>
+
+              <!-- Secondary Practical Controls -->
+              <div class="cheer-controls-row">
+                <button type="button" class="utility-btn" id="sound-toggle-btn" aria-pressed="true">
+                  효과음 켜짐
+                </button>
+                <button type="button" class="utility-btn" id="reset-btn">
+                  경험치 초기화
+                </button>
+              </div>
+
+              <!-- Latest Message & Cheer History -->
+              <div class="cheer-message-board">
+                <div class="cheer-latest-label">최근 도착한 응원 메시지</div>
+                <p class="cheer-latest-quote" id="latest-message">
+                  버튼을 눌러 주원이에게 첫 번째 응원 경험치를 선물해 주세요!
+                </p>
+                <ul class="cheer-history" id="cheer-history" aria-label="최근 응원 기록"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- SECTION 4: FOOTER -->
+    <footer class="site-footer" id="footer">
+      <div class="footer-grass-cap" aria-hidden="true"></div>
+      <div class="footer-inner">
+        <div class="footer-kicker">주원이의 한마디</div>
+        <p class="footer-quote">"오늘도 즐겁게 배우고 멋지게 성장하자!"</p>
+        <div class="footer-divider" aria-hidden="true"></div>
+        <p class="footer-credit">Made with Love for Juwon (초등학교 3학년 기념 페이지)</p>
+      </div>
+    </footer>
+
+    <!-- CENTER-SCREEN LEVEL UP! / CHEER POPUP -->
+    <div class="levelup-popup" id="levelup-popup" role="status" aria-live="polite">
+      <p class="popup-kicker" id="popup-kicker">LEVEL UP! +20 EXP</p>
+      <p class="popup-message" id="popup-message">주원아, 오늘도 퀘스트 클리어 파이팅!</p>
+      <p class="popup-sub" id="popup-sub">누적 응원 1회 · 현재 LV. 03</p>
+      <button type="button" class="popup-close-btn" id="popup-close-btn">확인</button>
+    </div>
+
+    <!-- QUEST DETAIL MODAL -->
+    <div class="modal-backdrop" id="quest-modal" aria-hidden="true">
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <div>
+            <div class="modal-meta" id="modal-meta">체력 &amp; 파워 · QUEST 01</div>
+            <h3 class="modal-title" id="modal-title">태권도 2단</h3>
+          </div>
+          <button type="button" class="modal-x-btn" id="modal-close-btn" aria-label="창 닫기">✕</button>
+        </div>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="modal-specs" id="modal-specs"></div>
+        <div class="modal-actions">
+          <button type="button" class="utility-btn" id="modal-cancel-btn">닫기</button>
+          <button type="button" class="nav-cta" id="modal-cheer-btn">이 퀘스트로 응원하기 (+20 EXP)</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* 1. DATA & STATE */
+        const STORAGE_KEY = 'juwon_block_world_cheers_v1';
+        const BASE_LEVEL = 3; // 초등학교 3학년 시작 레벨
+        const EXP_PER_CHEER = 20;
+        const EXP_PER_LEVEL = 100; // 5회 응원마다 레벨업
+
+        const CHEER_MESSAGES = [
+          '주원아, 오늘도 퀘스트 클리어 파이팅!',
+          '태권도 2단 기합으로 공부도 한 방에!',
+          '멋진 주원이의 성장을 항상 응원해!',
+          '바둑판의 한 수처럼 오늘 공부도 명수 완성!',
+          '책 속 지혜가 쑥쑥! 주원이 레벨업 대성공!',
+          '열심히 공부하고 바삭한 치킨 포션 충전하자!',
+          '블록을 하나씩 쌓듯 주원이의 실력도 탄탄하게!',
+          '검은띠의 집중력으로 오늘 미션도 완벽 클리어!',
+          '상상력 만렙! 호기심 가득한 주원이가 최고야!',
+          '따끈한 라면처럼 힘 불끈! 주원아 넌 할 수 있어!'
+        ];
+
+        const QUEST_DETAILS = {
+          power: {
+            meta: '체력 & 파워 · QUEST 01 · STR +25',
+            title: '태권도 2단',
+            desc: '절도 있는 품새와 시원한 발차기! 몸과 마음이 튼튼한 태권 소년 주원이의 든든한 대표 특기예요.',
+            specs: [
+              ['보유 장비', '태권도 2단 검은띠 & 흰색 도복'],
+              ['대표 스킬', '절도 있는 품새 · 시원한 돌려차기'],
+              ['획득 스탯', '체력(HP) MAX · 자신감 +100%']
+            ],
+            bonusMessage: '태권도 2단 기합으로 공부도 한 방에!'
+          },
+          strategy: {
+            meta: '지혜 & 전략 · QUEST 02 · INT +30',
+            title: '독서와 바둑',
+            desc: '책 속에서 상상의 나래를 펴고, 바둑판 위에서 다음 수를 고민하는 꼬마 전략가 주원이의 지혜 충전 시간이에요.',
+            specs: [
+              ['보유 장비', '모험 이야기책 & 흑백 바둑돌'],
+              ['대표 스킬', '깊은 집중력 · 한 수 앞 내다보기'],
+              ['획득 스탯', '지혜(INT) +30 · 전략 사고력 UP']
+            ],
+            bonusMessage: '바둑판의 한 수처럼 오늘 공부도 명수 완성!'
+          },
+          energy: {
+            meta: '에너지 충전 · QUEST 03 · HP +100%',
+            title: '최애 음식 치킨 & 라면',
+            desc: '열심히 놀고 공부한 뒤 먹는 바삭한 치킨과 따끈한 라면은 주원이의 체력을 순식간에 채워 주는 최고의 에너지 포션이에요!',
+            specs: [
+              ['최애 아이템', '바삭한 황금 치킨 & 따끈한 라면'],
+              ['사용 타이밍', '태권도 수련과 공부 미션 클리어 직후'],
+              ['획득 효과', '피로 즉시 회복 · 행복 지수 MAX']
+            ],
+            bonusMessage: '열심히 공부하고 바삭한 치킨 포션 충전하자!'
+          }
+        };
+
+        let cheers = loadSavedCheers();
+        let soundEnabled = true;
+        let lastMessageIndex = -1;
+        let recentLog = [];
+        let popupTimer = null;
+        let activeQuestKey = null;
+
+        function loadSavedCheers() {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            const parsed = parseInt(raw || '0', 10);
+            return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+          } catch (_) {
+            return 0;
+          }
+        }
+
+        function saveCheers(val) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, String(val));
+          } catch (_) {}
+        }
+
+        /* 2. DOM REFERENCES */
+        const heroLevelBadge = document.getElementById('hero-level-badge');
+        const heroXpText = document.getElementById('hero-xp-text');
+        const heroXpBar = document.getElementById('hero-xp-bar');
+        const statLevel = document.getElementById('stat-level');
+        const statCheers = document.getElementById('stat-cheers');
+        const statNext = document.getElementById('stat-next');
+        const stationXpText = document.getElementById('station-xp-text');
+        const stationXpBar = document.getElementById('station-xp-bar');
+        const cheerBtn = document.getElementById('cheer-btn');
+        const soundToggleBtn = document.getElementById('sound-toggle-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const latestMessageEl = document.getElementById('latest-message');
+        const cheerHistoryEl = document.getElementById('cheer-history');
+
+        const popupEl = document.getElementById('levelup-popup');
+        const popupKicker = document.getElementById('popup-kicker');
+        const popupMessage = document.getElementById('popup-message');
+        const popupSub = document.getElementById('popup-sub');
+        const popupCloseBtn = document.getElementById('popup-close-btn');
+
+        const heroAvatarStage = document.getElementById('hero-avatar-stage');
+        const heroSpeech = document.getElementById('hero-speech');
+        const headerCheerLink = document.getElementById('header-cheer-link');
+
+        const questModal = document.getElementById('quest-modal');
+        const modalMeta = document.getElementById('modal-meta');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalSpecs = document.getElementById('modal-specs');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const modalCancelBtn = document.getElementById('modal-cancel-btn');
+        const modalCheerBtn = document.getElementById('modal-cheer-btn');
+
+        /* 3. SYNTHESIZED 8-BIT GAME SOUND FX (Web Audio API) */
+        let audioCtx = null;
+
+        function ensureAudio() {
+          if (!soundEnabled) return null;
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) {
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        }
+
+        function playTone(freq, startOffset, duration, type, volume) {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'square';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume || 0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        }
+
+        function playXpChime() {
+          playTone(587.33, 0, 0.09, 'square', 0.05);
+          playTone(880.0, 0.07, 0.14, 'triangle', 0.07);
+        }
+
+        function playLevelUpFanfare() {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+          notes.forEach(function (note, idx) {
+            playTone(note, idx * 0.08, idx === notes.length - 1 ? 0.34 : 0.12, 'square', 0.055);
+          });
+        }
+
+        function playJumpSound() {
+          playTone(330, 0, 0.07, 'square', 0.04);
+          playTone(494, 0.05, 0.1, 'square', 0.04);
+        }
+
+        /* 4. PIXEL FIREWORKS & BLOCK CONFETTI ENGINE (<canvas>) */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx2d = canvas.getContext('2d');
+        const particles = [];
+        let animFrameId = null;
+
+        const PIXEL_COLORS = ['#5de036', '#facc15', '#38bdf8', '#ef4444', '#fb923c', '#ffffff'];
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function prefersReducedMotion() {
+          return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
+
+        function spawnFireworkBurst(x, y, count) {
+          if (prefersReducedMotion()) return;
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+            const speed = 2.6 + Math.random() * 6.4;
+            particles.push({
+              x: x,
+              y: y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 2.2,
+              size: Math.random() > 0.45 ? 8 : 6,
+              color: PIXEL_COLORS[Math.floor(Math.random() * PIXEL_COLORS.length)],
+              alpha: 1,
+              decay: 0.015 + Math.random() * 0.014,
+              gravity: 0.18
+            });
+          }
+          if (!animFrameId) {
+            animFrameId = requestAnimationFrame(renderParticles);
+          }
+        }
+
+        function renderParticles() {
+          ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.vx *= 0.985;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+
+            ctx2d.globalAlpha = Math.max(0, p.alpha);
+            ctx2d.fillStyle = p.color;
+            const px = Math.round(p.x);
+            const py = Math.round(p.y);
+            ctx2d.fillRect(px, py, p.size, p.size);
+            ctx2d.fillStyle = 'rgba(35, 39, 34, 0.25)';
+            ctx2d.fillRect(px, py + p.size - 2, p.size, 2);
+          }
+          ctx2d.globalAlpha = 1;
+
+          if (particles.length > 0) {
+            animFrameId = requestAnimationFrame(renderParticles);
+          } else {
+            animFrameId = null;
+          }
+        }
+
+        function spawnFloatingXp(originX, originY, text) {
+          if (prefersReducedMotion()) return;
+          const el = document.createElement('span');
+          el.className = 'floating-xp';
+          el.textContent = text;
+          el.style.left = originX + 'px';
+          el.style.top = originY + 'px';
+          document.body.appendChild(el);
+          window.setTimeout(function () {
+            el.remove();
+          }, 960);
+        }
+
+        /* 5. UI RENDERING & LEVEL CALCULATION */
+        function padLevel(lv) {
+          return lv < 10 ? '0' + lv : String(lv);
+        }
+
+        function updateSegmentedBar(barEl, xpRemainder) {
+          const cells = barEl.querySelectorAll('.xp-cell');
+          const filledCount = Math.round((xpRemainder / EXP_PER_LEVEL) * cells.length);
+          cells.forEach(function (cell, idx) {
+            if (idx < filledCount) {
+              cell.classList.add('filled');
+            } else {
+              cell.classList.remove('filled');
+            }
+          });
+          barEl.setAttribute('aria-valuenow', String(xpRemainder));
+        }
+
+        function renderStats() {
+          const totalExp = cheers * EXP_PER_CHEER;
+          const currentLevel = BASE_LEVEL + Math.floor(totalExp / EXP_PER_LEVEL);
+          const xpRemainder = totalExp % EXP_PER_LEVEL;
+          const cheersToNext = Math.ceil((EXP_PER_LEVEL - xpRemainder) / EXP_PER_CHEER);
+          const lvLabel = 'LV. ' + padLevel(currentLevel);
+
+          heroLevelBadge.textContent = lvLabel;
+          statLevel.textContent = lvLabel;
+          statCheers.textContent = cheers + '회 · ' + totalExp + ' EXP';
+          statNext.textContent = cheersToNext + '회 남음';
+
+          const xpText = xpRemainder + ' / ' + EXP_PER_LEVEL + ' EXP';
+          heroXpText.textContent = xpText;
+          stationXpText.textContent = xpText;
+
+          updateSegmentedBar(heroXpBar, xpRemainder);
+          updateSegmentedBar(stationXpBar, xpRemainder);
+        }
+
+        function renderHistory() {
+          cheerHistoryEl.innerHTML = '';
+          recentLog.forEach(function (entry) {
+            const li = document.createElement('li');
+            li.className = 'cheer-history-item';
+
+            const msgSpan = document.createElement('span');
+            msgSpan.textContent = '#' + entry.count + ' · ' + entry.message;
+
+            const expSpan = document.createElement('span');
+            expSpan.className = 'cheer-history-exp';
+            expSpan.textContent = entry.leveledUp ? 'LEVEL UP!' : '+20 EXP';
+
+            li.appendChild(msgSpan);
+            li.appendChild(expSpan);
+            cheerHistoryEl.appendChild(li);
+          });
+        }
+
+        function pickRandomMessage(forcedMessage) {
+          if (forcedMessage) return forcedMessage;
+          let idx = Math.floor(Math.random() * CHEER_MESSAGES.length);
+          if (idx === lastMessageIndex) {
+            idx = (idx + 1) % CHEER_MESSAGES.length;
+          }
+          lastMessageIndex = idx;
+          return CHEER_MESSAGES[idx];
+        }
+
+        function showPopup(kickerText, msgText, subText, isMilestone) {
+          if (popupTimer) {
+            window.clearTimeout(popupTimer);
+          }
+          popupKicker.textContent = kickerText;
+          popupMessage.textContent = msgText;
+          popupSub.textContent = subText;
+          popupEl.classList.toggle('is-milestone', Boolean(isMilestone));
+          popupEl.classList.add('visible');
+
+          popupTimer = window.setTimeout(function () {
+            popupEl.classList.remove('visible');
+          }, isMilestone ? 4200 : 3200);
+        }
+
+        function hidePopup() {
+          if (popupTimer) {
+            window.clearTimeout(popupTimer);
+            popupTimer = null;
+          }
+          popupEl.classList.remove('visible');
+        }
+
+        /* 6. MAIN CHEER INTERACTION */
+        function triggerCheer(originX, originY, forcedMessage) {
+          const prevLevel = BASE_LEVEL + Math.floor((cheers * EXP_PER_CHEER) / EXP_PER_LEVEL);
+          cheers += 1;
+          saveCheers(cheers);
+
+          const totalExp = cheers * EXP_PER_CHEER;
+          const newLevel = BASE_LEVEL + Math.floor(totalExp / EXP_PER_LEVEL);
+          const leveledUp = newLevel > prevLevel;
+          const message = pickRandomMessage(forcedMessage);
+
+          renderStats();
+          latestMessageEl.textContent = '"' + message + '"';
+
+          recentLog.unshift({
+            count: cheers,
+            message: message,
+            leveledUp: leveledUp
+          });
+          if (recentLog.length > 3) {
+            recentLog.pop();
+          }
+          renderHistory();
+
+          const centerX = window.innerWidth / 2;
+          const centerY = window.innerHeight * 0.42;
+          const fxX = typeof originX === 'number' ? originX : centerX;
+          const fxY = typeof originY === 'number' ? originY : centerY;
+
+          spawnFloatingXp(fxX, fxY - 18, leveledUp ? 'LEVEL UP!' : '+20 EXP');
+
+          if (leveledUp) {
+            playLevelUpFanfare();
+            spawnFireworkBurst(centerX, centerY, 44);
+            window.setTimeout(function () {
+              spawnFireworkBurst(centerX - Math.min(220, window.innerWidth * 0.22), centerY - 50, 30);
+            }, 150);
+            window.setTimeout(function () {
+              spawnFireworkBurst(centerX + Math.min(220, window.innerWidth * 0.22), centerY - 40, 30);
+            }, 280);
+
+            showPopup(
+              'LEVEL UP! LV. ' + padLevel(newLevel) + ' 달성!',
+              message,
+              '누적 응원 ' + cheers + '회 · 총 경험치 ' + totalExp + ' EXP',
+              true
+            );
+          } else {
+            playXpChime();
+            spawnFireworkBurst(fxX, fxY, 26);
+            spawnFireworkBurst(centerX, centerY, 22);
+
+            showPopup(
+              'LEVEL UP! +20 EXP',
+              message,
+              '누적 응원 ' + cheers + '회 · 현재 LV. ' + padLevel(newLevel),
+              false
+            );
+          }
+        }
+
+        cheerBtn.addEventListener('click', function (e) {
+          const rect = cheerBtn.getBoundingClientRect();
+          const x = e.clientX && e.clientX > 0 ? e.clientX : rect.left + rect.width / 2;
+          const y = e.clientY && e.clientY > 0 ? e.clientY : rect.top;
+          triggerCheer(x, y);
+        });
+
+        popupCloseBtn.addEventListener('click', hidePopup);
+
+        soundToggleBtn.addEventListener('click', function () {
+          soundEnabled = !soundEnabled;
+          soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
+          soundToggleBtn.textContent = soundEnabled ? '효과음 켜짐' : '효과음 꺼짐';
+          if (soundEnabled) {
+            playXpChime();
+          }
+        });
+
+        resetBtn.addEventListener('click', function () {
+          cheers = 0;
+          recentLog = [];
+          saveCheers(0);
+          renderStats();
+          renderHistory();
+          latestMessageEl.textContent = '경험치가 초기화되었습니다. 다시 주원이를 응원해 주세요!';
+          showPopup(
+            'RESET COMPLETE',
+            '레벨 3부터 새롭게 도전을 시작해요!',
+            '누적 응원 0회 · 현재 LV. 03',
+            false
+          );
+        });
+
+        /* 7. HERO AVATAR INTERACTIVE JUMP */
+        const HERO_QUIPS = [
+          '기합! 오늘도 레벨업!',
+          '태권도 2단 발차기!',
+          '바둑 한 판 둘래요?',
+          '치킨 & 라면 최고!'
+        ];
+        let heroQuipIdx = 0;
+        let speechTimeout = null;
+
+        function makeJuwonJump() {
+          playJumpSound();
+          heroAvatarStage.classList.add('jumping');
+          heroSpeech.textContent = HERO_QUIPS[heroQuipIdx % HERO_QUIPS.length];
+          heroQuipIdx += 1;
+          heroSpeech.classList.add('visible');
+
+          window.setTimeout(function () {
+            heroAvatarStage.classList.remove('jumping');
+          }, 220);
+
+          if (speechTimeout) window.clearTimeout(speechTimeout);
+          speechTimeout = window.setTimeout(function () {
+            heroSpeech.classList.remove('visible');
+          }, 2000);
+        }
+
+        heroAvatarStage.addEventListener('click', makeJuwonJump);
+        heroAvatarStage.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            makeJuwonJump();
+          }
+        });
+
+        headerCheerLink.addEventListener('click', function () {
+          window.setTimeout(function () {
+            cheerBtn.focus({ preventScroll: true });
+          }, 420);
+        });
+
+        /* 8. QUEST CARD DETAIL MODAL */
+        function openQuestModal(key) {
+          const data = QUEST_DETAILS[key];
+          if (!data) return;
+          activeQuestKey = key;
+          modalMeta.textContent = data.meta;
+          modalTitle.textContent = data.title;
+          modalDesc.textContent = data.desc;
+
+          modalSpecs.innerHTML = '';
+          data.specs.forEach(function (pair) {
+            const row = document.createElement('div');
+            row.className = 'modal-spec-row';
+
+            const kEl = document.createElement('span');
+            kEl.className = 'modal-spec-key';
+            kEl.textContent = pair[0];
+
+            const vEl = document.createElement('span');
+            vEl.className = 'modal-spec-val';
+            vEl.textContent = pair[1];
+
+            row.appendChild(kEl);
+            row.appendChild(vEl);
+            modalSpecs.appendChild(row);
+          });
+
+          questModal.classList.add('open');
+          questModal.setAttribute('aria-hidden', 'false');
+          modalCloseBtn.focus();
+        }
+
+        function closeQuestModal() {
+          questModal.classList.remove('open');
+          questModal.setAttribute('aria-hidden', 'true');
+          activeQuestKey = null;
+        }
+
+        document.querySelectorAll('.quest-card').forEach(function (card) {
+          card.addEventListener('click', function () {
+            openQuestModal(card.getAttribute('data-quest'));
+          });
+        });
+
+        modalCloseBtn.addEventListener('click', closeQuestModal);
+        modalCancelBtn.addEventListener('click', closeQuestModal);
+
+        questModal.addEventListener('click', function (e) {
+          if (e.target === questModal) {
+            closeQuestModal();
+          }
+        });
+
+        modalCheerBtn.addEventListener('click', function () {
+          const data = activeQuestKey ? QUEST_DETAILS[activeQuestKey] : null;
+          const bonusMsg = data ? data.bonusMessage : undefined;
+          closeQuestModal();
+          triggerCheer(window.innerWidth / 2, window.innerHeight * 0.45, bonusMsg);
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            if (questModal.classList.contains('open')) {
+              closeQuestModal();
+            } else if (popupEl.classList.contains('visible')) {
+              hidePopup();
+            }
+          }
+        });
+
+        /* 9. INITIAL RENDER */
+        renderStats();
+      })();
+    </script>
+  </body>
+</html>
